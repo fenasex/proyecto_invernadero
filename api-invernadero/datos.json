@@ -1,0 +1,169 @@
+{
+  "usuarios": [
+    {
+      "_id": {
+        "$oid": "6b00d8bc682c0975fdd1d5a0"
+      },
+      "nombre": "123",
+      "clave": "b5ad3e07caf3fb070cae2a367a5e8ba9:dba96799c0ebf3da631cbd1d0dd9773cf76c1060f2435a872a6109e5d8d7fc2309dd22d450c0f168e4534507cf73b07dc7507866073138c5971bea85d67033c9",
+      "rol": "admin"
+    },
+    {
+      "_id": {
+        "$oid": "6b00d8bc682c0975fdd1d5a1"
+      },
+      "nombre": "asd",
+      "clave": "6a15484002565bd0e60a8f232f124a10:58201ee7e61d015bcc6d1b6715adb1caa99cadcd673fba0c5f624b4864b1b25595057555bcaca8a420d4180c8b4a728d58c65e6ed64c0a03a802f2a2ab2c6721",
+      "rol": "user"
+    },
+    {
+      "_id": {
+        "$oid": "6b00d8bc682c0975fdd1d59f"
+      },
+      "nombre": "hola",
+      "clave": "380565bf38c4e44d75bf1e0ecb315ccf:3b812540f34214cbba94cac4b7e2f9c7fd2ad421ffb56c4472200c85f6d8999b7c4093cb83480314e8215cebc8740c701cfd3364db2c10e5141d9d55d87180ff",
+      "rol": "admin"
+    },
+    {
+      "_id": {
+        "$oid": "6b00d8bc682c0975fdd1d59e"
+      },
+      "nombre": "AVega",
+      "clave": "670812105181e137f3e59ac2f5807e4a:b1c37beb30aa6c6d349c9a2e9fb5a9c0978a93aa8611a3ce1286298f283f1974dfe5384e781837a6967f56a0a278791d86a0bbdf24c5f0ac88788143494753d6",
+      "rol": "user"
+    },
+    {
+      "_id": {
+        "$oid": "6b00d8bc682c0975fdd1d59d"
+      },
+      "nombre": "Ftoloza",
+      "clave": "ba20ab84395a6db4ebefcc27769e7815:44dd9821dda61429c781541f2f166421045fd6ffcd984dd9e88cd82107cc06a9680098f12757bb96b05e3a9b375e666569e7b4f9a647514267c82ad8c2854e55",
+      "rol": "admin"
+    }
+  ],
+  "cultivos": [
+    {
+      "_id": {
+        "$oid": "6b04944d15a61d3610916c13"
+      },
+      "nombre": "legucha",
+      "tipo": "verdura",
+      "fecha": {
+        "$date": {
+          "$numberLong": "1793491200000"
+        }
+      },
+      "estacional": false,
+      "userId": {
+        "$oid": "6b00d8bc682c0975fdd1d59f"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b04a18166c2192f9f014d35"
+      },
+      "nombre": "Zanahoria",
+      "tipo": "verdura",
+      "fecha": {
+        "$date": {
+          "$numberLong": "1792022400000"
+        }
+      },
+      "estacional": true,
+      "userId": {
+        "$oid": "6b00d8bc682c0975fdd1d59e"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b04af175b04e8a02ba098eb"
+      },
+      "nombre": "Tomate",
+      "tipo": "fruta",
+      "fecha": {
+        "$date": {
+          "$numberLong": "1792022400000"
+        }
+      },
+      "estacional": true,
+      "userId": {
+        "$oid": "6b00d8bc682c0975fdd1d59e"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b04af1b5b04e8a02ba098ec"
+      },
+      "nombre": "Zanahoria",
+      "tipo": "verdura",
+      "fecha": {
+        "$date": {
+          "$numberLong": "1792022400000"
+        }
+      },
+      "estacional": true,
+      "userId": {
+        "$oid": "6b00d8bc682c0975fdd1d59e"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b04fbeb0956c525690d5c58"
+      },
+      "nombre": "iguana",
+      "tipo": "fruta",
+      "fecha": {
+        "$date": {
+          "$numberLong": "1795488867728"
+        }
+      },
+      "estacional": true,
+      "userId": {
+        "$oid": "6b00d8bc682c0975fdd1d59e"
+      }
+    }
+  ],
+  "sensores": [
+    {
+      "_id": {
+        "$oid": "6b04a21866c2192f9f014d36"
+      },
+      "nombre": "sensor 1",
+      "descripcion": "Temperatura",
+      "unidad": "°C",
+      "userId": {
+        "$oid": "6b00d8bc682c0975fdd1d59e"
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b04a2c066c2192f9f014d37"
+      },
+      "nombre": "sensor 1",
+      "descripcion": "Temperatura",
+      "unidad": "°C",
+      "userId": {
+        "$oid": "6b00d8bc682c0975fdd1d5a1"
+      }
+    }
+  ],
+  "datosSensor": [
+    {
+      "_id": {
+        "$oid": "6b04d8583f925b23a029650a"
+      },
+      "sensorNombre": "sensor 1",
+      "valor": {
+        "$numberDouble": "321231231231312300000"
+      },
+      "fecha": {
+        "$date": {
+          "$numberLong": "1795479640515"
+        }
+      },
+      "userId": {
+        "$oid": "6b00d8bc682c0975fdd1d59e"
+      }
+    }
+  ]
+}
