@@ -53,9 +53,36 @@
     <div class="contenedor-principal">
         <section class="cultivo-panel">
             <div class="cultivo-barra-herramientas">
-                <button type="button" class="btn-accion" aria-label="Añadir cultivo">+</button>
+                <button type="button" class="btn-accion" aria-label="Añadir cultivo" @click="limpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar cultivo..." x-model="busqueda">
+                <select x-model="tipo" @change="cargarCultivos()">
+                    <option value="">Todos</option>
+                    <option value="fruta">Fruta</option>
+                    <option value="verdura">Verdura</option>
+                    <option value="flor">Flor</option>
+                    <option value="hierba">Hierba</option>
+                    <option value="otro">Otro</option>
+                </select>
+                <select x-model="orden" @change="cargarCultivos()">
+                    <option value="desc">Más nuevos</option>
+                    <option value="asc">Más viejos</option>
+                </select>
             </div>
+            <form class="cultivo-formulario" x-show="mostrarFormulario" @submit.prevent="guardarCultivo()">
+                <input type="text" x-model="formulario.nombre" placeholder="Nombre" required>
+                <select x-model="formulario.tipo" required>
+                    <option value="">Tipo...</option>
+                    <option value="fruta">Fruta</option>
+                    <option value="verdura">Verdura</option>
+                    <option value="flor">Flor</option>
+                    <option value="hierba">Hierba</option>
+                    <option value="otro">Otro</option>
+                </select>
+                <input type="date" x-model="formulario.fecha">
+                <label><input type="checkbox" x-model="formulario.estacional"> Estacional</label>
+                <button type="submit">Guardar</button>
+                <button type="button" @click="limpiarFormulario(); mostrarFormulario = false">Cancelar</button>
+            </form>
             <p class="cultivo-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
             <div class="cultivo-tabla-contenedor">
                 <table class="cultivo-tabla">
@@ -65,6 +92,7 @@
                             <th scope="col">Tipo</th>
                             <th scope="col">Fecha de cultivo</th>
                             <th scope="col">Estacional</th>
+                            <th scope="col">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -74,10 +102,14 @@
                                 <td x-text="cultivo.tipo"></td>
                                 <td x-text="mostrarFecha(cultivo.fecha)"></td>
                                 <td x-text="cultivo.estacional ? 'Sí' : 'No'"></td>
+                                <td>
+                                    <button type="button" @click="empezarEdicion(cultivo); mostrarFormulario = true">Editar</button>
+                                    <button type="button" class="cultivo-btn-eliminar" @click="eliminarCultivo(cultivo)">Eliminar</button>
+                                </td>
                             </tr>
                         </template>
                         <tr x-show="cultivosFiltrados().length === 0">
-                            <td colspan="4" class="cultivo-sin-datos">No hay cultivos que mostrar.</td>
+                            <td colspan="5" class="cultivo-sin-datos">No hay cultivos que mostrar.</td>
                         </tr>
                     </tbody>
                 </table>
