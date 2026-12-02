@@ -226,12 +226,12 @@
         <section class="vista-tabla">
             <!-- Barra de herramientas -->
             <div class="barra-herramientas">
-                <button type="button" class="btn-accion" aria-label="Añadir cultivo"@click="LimpiarFormulario();mostrarFormulario = true>+</button>
+                <button type="button" class="btn-accion" aria-label="Añadir cultivo" @click="LimpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar cultivo..." x-model="busqueda">
             </div>
 
             <form x-show="mostrarFormulario" @submit.prevent="guardarCultivo()">
-                <select x-model="formulario.userId x-show="!editandoId" :required="!editandoId">
+                <select x-model="formulario.userId" x-show="!editandoId" :required="!editandoId">
                     <option value="">Usuario...</option>
                     <template x-for="usuario in usuarios" :key="usuario._id">
                         <option :value="usuario._id" x-text="usuario.nombre"></option>
@@ -240,7 +240,7 @@
                 <input type="text" x-model="formulario.nombre" placeholder="Nombre" required>
                 <select x-model="formulario.tipo" required>
                     <option value="">Tipo...</option>
-                    <option value="fruta">Fruta</option>option>
+                    <option value="fruta">Fruta</option>
                     <option value="verdura">Verdura</option>
                     <option value="flor">Flor</option>
                     <option value="hierba">Hierba</option>
@@ -249,7 +249,7 @@
                 <input type="date" x-model="formulario.fecha">
                 <label><input type="checkbox" x-model="formulario.estacional"> Estacional</label>
                 <button type="submit">Guardar</button>
-                <button type="button" @click="LimpiarFormulario();mostrarFormulario = false"Cancelar</button>
+                <button type="button" @click="LimpiarFormulario(); mostrarFormulario = false">Cancelar</button>
                 </form>
                     
             <p class="cultivo-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
