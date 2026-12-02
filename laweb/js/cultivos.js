@@ -21,7 +21,8 @@ function gestorCultivos() {
 
         //formulario para agregar o editar
         formulario: { nombre: "", tipo: "", fecha: "", estacional: false },
-        editandoId: null,   // null = agregando, con id = editando ese cultivo
+        editandoId: null,   // null = agregando, con id = editando ese cultivo 
+        mostrarFormulario: false,
 
         tiposDisponibles: ["fruta", "verdura", "flor", "hierba", "otro"],
 
