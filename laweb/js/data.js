@@ -111,7 +111,4 @@ function guardarUsuariosEnStorage() {
     localStorage.setItem('usuarios_app', JSON.stringify(usuarios));
 }
 
-//porsiacaso eso de JSON.stingfy y JSON.parse q sale a veces es eso de que pasa de objeto a texto y al revés, porq así le da la ganta manejar los objetos a la web
-//según tengo entendido es proque como tal nopuuede manejar objetos, pero si Strings, entonces los cambiamos de tipo tdo el rato
-
 //=================== =================== =================== =================== ===================//

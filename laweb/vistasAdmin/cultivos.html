@@ -2,13 +2,10 @@
 <html lang="es">
 <head>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>   <!--hoal alpinejs -->
-    <script src="../js/data.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/cultivos.js"></script>
     <script>
-        /*por si acaso, no hay un usuario_activo */
-        if (!sessionStorage.getItem('usuario_activo')) {
-            window.location.href = '../main.html';
-        }
+        exigirSesion(true);
     </script>
     <link rel="stylesheet" href="../css/style.css">                                             <!--hoal style.css -->
     <meta charset="UTF-8">
@@ -192,15 +189,7 @@
 
 <!--    =================== Header =================== =================== =================== -->
 <header>
-    <div class="barra-verde" x-data="{
-        cerrarSesion() {
-        /*nos comemos el registro de usuario_activo*/
-        sessionStorage.removeItem('usuario_activo'); /*ojo q es sesionStorage. no localStorage*/
-
-        // Redirigimos de vuelta a la página principal
-        window.location.href = '../main.html';
-    }
-}">
+    <div class="barra-verde" x-data="{ usuario: usuarioActual() }">
         <!-- el logo-->
         <div class="logo-container">
             <img src="../img/logofeo.png" alt="Logo Bloom & Doom" class="logo-img">
@@ -212,8 +201,7 @@
 
         <!-- el usuario-->
         <div class="elUsuarioActivo" >
-            <h1><span x-text="usuarioActivo && usuarioActivo.destino==='vistasAdmin/admin.html' ? 'Admin' : 'Usuario'"></span>: <span x-text="usuarioActivo.nombreUsuario"></span></h1>
-
+            <h1><span x-text="usuario.rol === 'admin' ? 'Admin' : 'Usuario'"></span>: <span x-text="usuario.nombre"></span></h1>
         </div>
 
         <!-- Botón de cierre a la derecha (lleva al main) -->
@@ -238,59 +226,54 @@
         <section class="vista-tabla">
             <!-- Barra de herramientas -->
             <div class="barra-herramientas">
-                <div class="cultivo-menu-contenedor" x-show="esAdministrador" @click.outside="mostrarMenu = false" @keydown.escape.window="mostrarMenu = false">
-                    <button type="button" class="btn-accion" aria-label="Añadir cultivo" :aria-expanded="mostrarMenu" @click="mostrarMenu = !mostrarMenu; mensaje = ''">+</button>
-                    <div class="cultivo-submenu" x-show="mostrarMenu" x-transition>
-                        <template x-for="tipo in tiposDisponibles()" :key="tipo">
-                            <section class="cultivo-submenu-grupo">
-                                <h3 x-text="tipo"></h3>
-                                <template x-for="cultivo in cultivosDisponibles(tipo)" :key="cultivo.id">
-                                    <button type="button" class="cultivo-opcion" @click="agregarCultivo(cultivo)" :disabled="estaCompartido(cultivo)">
-                                        <span x-text="cultivo.nombre"></span>
-                                        <span x-text="estaCompartido(cultivo) ? 'Visible para usuarios' : cultivo.fechacultivo"></span>
-                                    </button>
-                                </template>
-                            </section>
-                        </template>
-                    </div>
-                </div>
+                <button type="button" class="btn-accion" aria-label="Añadir cultivo">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar cultivo..." x-model="busqueda">
             </div>
 
             <p class="cultivo-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
 
-            <div class="cultivo-tabla-contenedor">
-                <table class="cultivo-tabla">
-                    <thead>
-                        <tr>
-                            <th scope="col">Nombre</th>
-                            <th scope="col">Tipo</th>
-                            <th scope="col">Fecha de cultivo</th>
-                            <th scope="col">Estacional</th>
-                            <th scope="col" x-show="esAdministrador">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <template x-for="cultivo in cultivosFiltrados()" :key="cultivo.nombre">
-                            <tr>
-                                <td x-text="cultivo.nombre"></td>
-                                <td x-text="cultivo.tipo"></td>
-                                <td x-text="cultivo.fechacultivo"></td>
-                                <td x-text="cultivo.estacional ? 'Sí' : 'No'"></td>
-                                <td x-show="esAdministrador">
-                                    <button type="button" class="cultivo-btn-eliminar" @click="eliminarCultivo(cultivo.nombre)" :aria-label="'Eliminar ' + cultivo.nombre">Eliminar</button>
-                                </td>
+            <template x-for="usuario in usuarios" :key="usuario._id">
+                <div class="usuario-bloque">
+                    <button type="button" class="btn-accion" @click="alternarUsuario(usuario._id)">
+                        <span x-text="usuario.nombre"></span>: cultivos
+                        <span x-text="estaAbierto(usuario._id) ? '▲' : '▼'"></span>
+                    </button>
+
+                    <div class="cultivo-tabla-contenedor" x-show="estaAbierto(usuario._id)">
+                        <table class="cultivo-tabla">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Nombre</th>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Fecha de cultivo</th>
+                                    <th scope="col">Estacional</th>
+                                    <th scope="col" x-show="esAdministrador">Acciones</th>
+                                </tr>
+                            </thead>
+                        <tbody>
+                            <template x-for="cultivo in cultivosDeUsuario(usuario)" :key="cultivo._id">
+                                <tr>
+                                    <td x-text="cultivo.nombre"></td>
+                                    <td x-text="cultivo.tipo"></td>
+                                    <td x-text="mostrarFecha(cultivo.fecha)"></td>
+                                    <td x-text="cultivo.estacional ? 'Sí' : 'No'"></td>
+                                    <td x-show="esAdministrador">
+                                    <button type="button" class="cultivo-btn-eliminar" @click="eliminarCultivo(cultivo)" :aria-label="'Eliminar ' + cultivo.nombre">Eliminar</button>
+                                    </td>
+                                </tr>
+                            </template>
+                            <tr x-show="cultivosDeUsuario(usuario).length === 0">
+                                <td :colspan="esAdministrador ? 5 : 4" class="cultivo-sin-datos">No hay cultivos que mostrar.</td>
                             </tr>
-                        </template>
-                        <tr x-show="cultivosFiltrados().length === 0">
-                            <td :colspan="esAdministrador ? 5 : 4" class="cultivo-sin-datos">No hay cultivos que mostrar.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+
+            </template>
         </section>
-        </div>
-    </main>
+    </div>
+</main>
 <!-- =================== =================== barra verde inferior =================== =================== -->
 
 

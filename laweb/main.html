@@ -6,18 +6,17 @@
 
     <!-- le metí alphinejs -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- hola data.js -->
-    <script src="js/data.js"></script>
+    <!-- hola apio.js -->
+    <script src="js/api.js"></script>
     <script>
-        /*matamos a usuario activo*/ 
-        sessionStorage.removeItem('usuario_activo');
+        sessionStorage.clear();
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Landing Page</title>
     <style>
 
-        /* /////////////////////////////////////////////////////////////////////////////////////////////////////////////////// */
+        /* //////////////////////////////////////////////////////////////////////////////////////////////////////////////// */
         /* /////////////////////////////////////////////////////////////////////////////////////////////////////////////////// */
         /* /////////////////////////////////////////////////////////////////////////////////////////////////////////////////// */
 
@@ -455,86 +454,53 @@
             usuarioInput: '',
             claveInput: '',
             error: false,
+            mensajeError: '',
 
         /*mas declaracion de datos, pero esto se usan para registro*/
             vistaDeRegistro: false,
             nuevoUsuarioInput: '',
             nuevaClaveInput: '',
-            admin: false,
             mensajeRegistro: '',
 
     /*---------------------- funciones ------------------------*/
 
-        procesarLogin() {
-        /*creamos la variable encontrado y lo comparamos cn lo que se haya puesto en el form*/
-            const encontrado = usuarios.find(
-            u => u.nombreUsuario.toLowerCase() === this.usuarioInput.trim().toLowerCase() &&
-                 u.clave === this.claveInput );
-
-        /*si se ncuentra, lo mandamos para su pagina de admin o de usuario*/
-        if (encontrado) {
+    async procesarLogin() {
+        try {
+            const d = await api('/login', 'POST', { nombre: this.usuarioInput.trim(), clave: this.claveInput });
+            sessionStorage.setItem('token', d.token);
+            sessionStorage.setItem('nombre', d.nombre);
+            sessionStorage.setItem('rol', d.rol);
             this.error = false;
+            window.location.href = d.rol === 'admin' ? 'vistasAdmin/admin.html' : 'vistasUser/inicio_usuario.html';
+            }
 
-            /*guardamos al usuario q acaba de iniciar sesion en el sesion storage como usuario_activo*/
-            sessionStorage.setItem('usuario_activo', JSON.stringify(encontrado)); /*ojo q es sesionStorage. no localStorage este*/
-            const accesos = JSON.parse(localStorage.getItem('accesos_app') || '[]');
-            accesos.unshift({ nombreUsuario: encontrado.nombreUsuario, fecha: new Date().toISOString() });
-            localStorage.setItem('accesos_app', JSON.stringify(accesos.slice(0, 10)));
-
-            window.location.href = encontrado.destino;
-                        }
-
-            else {
-            this.error = true; /*mensaje de error en rojo*/
-                }
-                        },
+        catch (e) {
+            this.error = true;
+            this.mensajeError = e.message;
+        }
+   },
 
 
+    async registrarUsuario() {
+        try {
+            await api('/registro', 'POST', { nombre: this.nuevoUsuarioInput.trim(), clave: this.nuevaClaveInput });
 
-    registrarUsuario(){
+            this.usuarioInput = this.nuevoUsuarioInput.trim();
+            this.claveInput = this.nuevaClaveInput;
+            this.mensajeRegistro = 'Usuario registrado con éxito.';
 
-    /*q no dejen campos vacíos*/
-    if (!this.nuevoUsuarioInput.trim() || !this.nuevaClaveInput.trim()) {
-        this.mensajeRegistro = 'Completa todos los campos';
-        return;}
+            setTimeout(() => {
+                this.vistaDeRegistro = false;
+                this.nuevoUsuarioInput = '';
+                this.nuevaClaveInput = '';
+                this.mensajeRegistro = '';
+            }, 1200);
+            }
 
-    /*si ya existe*/
-    const existe = usuarios.some(
-        u => u.nombreUsuario.toLowerCase() === this.nuevoUsuarioInput.trim().toLowerCase()
-    );
-
-    if (existe) {
-        this.mensajeRegistro = 'El nombre de usuario ya está registrado';
-        return;
-                }
-
-    /*nuevo objeto usuario*/
-    const nuevo = {
-        id: usuarios.length + 1,
-        nombreUsuario: this.nuevoUsuarioInput.trim(),
-        clave: this.nuevaClaveInput.trim(),
-        destino: this.admin ? 'vistasAdmin/admin.html' : 'vistasUser/inicio_usuario.html', /*elige vista (cambiado)*/
-        cultivos: [],
-        sensores: []
-                    };
-
-    usuarios.push(nuevo);
-
-    /*guardamos en la localstorage para que no se vaya al carajo*/
-    guardarUsuariosEnStorage();
-
-    this.usuarioInput = this.nuevoUsuarioInput;
-    this.claveInput = this.nuevaClaveInput;
-    this.mensajeRegistro = 'Usuario registrado con éxito.';
-
-    setTimeout(() => {
-        this.vistaDeRegistro = false;         /*la cierra y ase reinicia todo si tarda mucho*/
-        this.nuevoUsuarioInput = '';
-        this.nuevaClaveInput = '';
-        this.admin = false;
-        this.mensajeRegistro = '';
-    }, 1200);
-}
+        catch (e) {
+            this.mensajeRegistro = e.message;
+        }
+    }
 }">
 
             <h2 class="login-titulo">INICIAR SESIÓN</h2>
@@ -553,7 +519,7 @@
                 </div>
 
                 <!--txto para cuando se equivocan -->
-                <span id="mensaje-error" x-show="error" class="mensaje-login">Usuario o clave incorrecta</span>
+                <span id="mensaje-error" x-show="error" x-text="mensajeError" class="mensaje-login"></span>
 
                 <!-- boton -->
                 <button type="submit" class="btn-login">Ingresar</button>
@@ -583,13 +549,6 @@
                                 <input type="password" x-model="nuevaClaveInput" placeholder="••••••••" required>
                             </div>
 
-                            <!--rol-->
-                            <div class="input-group-checkbox" style="margin: 10px 0;">
-                                <label>
-                                    <input type="checkbox" x-model="admin">
-                                    ¿Es Administrador?
-                                </label>
-                            </div>
 
                             <!-- mensaje  -->
                             <span x-show="mensajeRegistro" class="mensaje-login" x-text="mensajeRegistro"></span>

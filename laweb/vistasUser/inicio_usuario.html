@@ -5,11 +5,10 @@
 <head>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="../js/data.js"></script>
+    <script src="../js/api.js"></script> <!-- hay que sacar a datajs-->
+
     <script>
-        /*por si acaso, no hay un usuario_activo */
-        if (!sessionStorage.getItem('usuario_activo')) {
-            window.location.href = '../main.html';
-        }
+        exigirSesion();
     </script>
     <link rel="stylesheet" href="../css/style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -108,23 +107,23 @@
 
 
 <body x-data="{
-    /*leemos a qn tiene la sesion iniciada en ssessionstorage*/
-    usuarioActivo: JSON.parse(sessionStorage.getItem('usuario_activo')),}">
+    resumen: { cultivos: 0, sensores: 0, datos: 0, metricasSensores: [] },
+    mensaje: '',
 
+    async init() {
+        try {
+            this.resumen = await api('/resumen');
+        } catch (e) {
+            this.mensaje = e.message;
+        }
+    }
+}">
 
 <!--    =================== Header =================== =================== =================== -->
 
 
 <header>
-    <div class="barra-verde" x-data="{
-        cerrarSesion() {
-        /*nos comemos el registro de usuario_activo*/
-        sessionStorage.removeItem('usuario_activo'); /*ojo q es sesionStorage. no localStorage*/
-
-        // Redirigimos de vuelta a la página principal
-        window.location.href = '../main.html';
-    }
-}">
+    <div class="barra-verde" x-data="{ usuario: usuarioActual() }">
         <!-- el logo-->
         <div class="logo-container">
             <img src="../img/logofeo.png" alt="Logo Bloom & Doom" class="logo-img">
@@ -136,8 +135,7 @@
 
         <!-- el usuario-->
         <div class="elUsuarioActivo" >
-            <h1><span x-text="usuarioActivo && usuarioActivo.destino==='vistasAdmin/admin.html' ? 'Admin' : 'Usuario'"></span>: <span x-text="usuarioActivo.nombreUsuario"></span></h1>
-
+            <h1><span x-text="usuario.rol === 'admin' ? 'Admin' : 'Usuario'"></span>: <span x-text="usuario.nombre"></span></h1>
         </div>
 
         <!-- Botón de cierre a la derecha (lleva al main) -->
@@ -161,11 +159,7 @@
 
 
 
-<!--
-    <nav class="navbar">
-    <span class="logo"> Mi Invernadero</span>
-    </nav>
--->
+
 <main class="principal" >
 <div class="principaluser">
 
@@ -174,20 +168,52 @@
 
     <section class="tarjetas">
             <div class="tarjeta">
-            <span class="numero" id="numCultivos">0</span>
-            <span class="etiqueta">cultivos</span>
+                <span class="numero" id="numCultivos" x-text="resumen.cultivos">0</span>
+                <span class="etiqueta">cultivos</span>
             </div>
 
             <div class="tarjeta">
-            <span class="numero" id="numSensores">0</span>
-            <span class="etiqueta">sensores</span>
+                <span class="numero" id="numSensores" x-text="resumen.sensores">0</span>
+                <span class="etiqueta">sensores</span>
             </div>
 
             <div class="tarjeta">
-            <span class="numero" id="numDatos">0</span>
-            <span class="etiqueta">datos recolectados</span>
+                <span class="numero" id="numDatos" x-text="resumen.datos">0</span>
+                <span class="etiqueta">datos recolectados</span>
             </div>
     </section>
+
+    <p class="cultivo-mensaje" x-show="mensaje" x-text="mensaje"></p>
+
+    <section class="metricas" x-show="resumen.metricasSensores.length > 0">
+        <h2>mis sensores</h2>
+        <table class="cultivo-tabla">
+            <thead>
+            <tr>
+                <th>Sensor</th>
+                <th>Lecturas</th>
+                <th>Último</th>
+                <th>Promedio</th>
+                <th>Mínimo</th>
+                <th>Máximo</th>
+            </tr>
+            </thead>
+            <tbody>
+            <template x-for="s in resumen.metricasSensores" :key="s.nombre">
+                <tr>
+                    <td x-text="s.nombre"></td>
+                    <td x-text="s.cantidad"></td>
+                    <td x-text="s.ultimo ? s.ultimo.valor + ' ' + s.unidad : '—'"></td>
+                    <td x-text="s.promedio !== null ? s.promedio + ' ' + s.unidad : '—'"></td>
+                    <td x-text="s.minimo !== null ? s.minimo + ' ' + s.unidad : '—'"></td>
+                    <td x-text="s.maximo !== null ? s.maximo + ' ' + s.unidad : '—'"></td>
+                </tr>
+            </template>
+            </tbody>
+        </table>
+    </section>
+
+
 </div>
 </main>
 

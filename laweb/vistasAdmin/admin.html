@@ -2,15 +2,10 @@
 <html lang="es">
 <head>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>   <!--hoal alpinejs -->
-    <script src="../js/data.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/admin-panel.js"></script>
     <script>
-        const usuarioSesion = JSON.parse(sessionStorage.getItem('usuario_activo') || 'null');
-        if (!usuarioSesion) {
-            window.location.href = '../main.html';
-        } else if (usuarioSesion.destino !== 'vistasAdmin/admin.html') {
-            window.location.href = '../vistasUser/inicio_usuario.html';
-        }
+        exigirSesion(true);
     </script>
     <link rel="stylesheet" href="../css/style.css">                                             <!--hoal style.css -->
     <meta charset="UTF-8">
@@ -141,15 +136,7 @@
 
 
     <header>
-        <div class="barra-verde" x-data="{
-        cerrarSesion() {
-        /*nos comemos el registro de usuario_activo*/
-        sessionStorage.removeItem('usuario_activo'); /*ojo q es sesionStorage. no localStorage*/
-
-        // Redirigimos de vuelta a la página principal
-        window.location.href = '../main.html';
-    }
-}">
+        <div class="barra-verde" x-data="{ usuario: usuarioActual() }">
             <!-- el logo-->
             <div class="logo-container">
                 <img src="../img/logofeo.png" alt="Logo Bloom & Doom" class="logo-img">
@@ -161,8 +148,7 @@
 
             <!-- el usuario-->
             <div class="elUsuarioActivo" >
-                <h1><span x-text="usuarioActivo && usuarioActivo.destino==='vistasAdmin/admin.html' ? 'Admin' : 'Usuario'"></span>: <span x-text="usuarioActivo.nombreUsuario"></span></h1>
-
+                <h1><span x-text="usuario.rol === 'admin' ? 'Admin' : 'Usuario'"></span>: <span x-text="usuario.nombre"></span></h1>
             </div>
 
             <!-- Botón de cierre a la derecha (lleva al main) -->
@@ -195,8 +181,8 @@
             <h3>Usuarios registrados (<span x-text="usuariosTotales()"></span>)</h3>
             <div class="targeta-content">
                 <ul>
-                    <template x-for="usuario in usuariosLista" :key="usuario.id">
-                        <li><span x-text="usuario.nombreUsuario"></span> — <span x-text="rolUsuario(usuario)"></span><span x-show="usuario.id === usuarioActivo.id"> (Tú)</span></li>
+                    <template x-for="usuario in usuariosLista" :key="usuario._id">
+                        <li><span x-text="usuario.nombre"></span> — <span x-text="rolUsuario(usuario)"></span><span x-show="usuario.nombre === usuarioActivo.nombre"> (Tú)</span></li>
                     </template>
                 </ul>
             </div>
@@ -221,6 +207,7 @@
             <div class="targeta-content">
                 <p>Cultivos totales: <strong x-text="cultivosTotales()"></strong></p>
                 <p>Sensores totales: <strong x-text="sensoresTotales()"></strong></p>
+                <p>Datos recolectados: <strong x-text="resumen.datos"></strong></p>
                 <a class="admin-enlace" href="metricas.html">Ver métricas y gestionar usuarios</a>
             </div>
         </div>

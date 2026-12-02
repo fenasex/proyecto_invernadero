@@ -2,13 +2,10 @@
 <html lang="es">
 <head>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>   <!--hoal alpinejs -->
-    <script src="../js/data.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/sensores.js"></script>
     <script>
-        /*por si acaso, no hay un usuario_activo */
-        if (!sessionStorage.getItem('usuario_activo')) {
-            window.location.href = '../main.html';
-        }
+        exigirSesion(true);
     </script>
     <link rel="stylesheet" href="../css/style.css">                                             <!--hoal style.css -->
     <meta charset="UTF-8">
@@ -170,15 +167,7 @@
 <body x-data="gestorSensores()">
 <!--    =================== Header =================== =================== =================== -->
 <header>
-    <div class="barra-verde" x-data="{
-        cerrarSesion() {
-        /*nos comemos el registro de usuario_activo*/
-        sessionStorage.removeItem('usuario_activo'); /*ojo q es sesionStorage. no localStorage*/
-
-        // Redirigimos de vuelta a la página principal
-        window.location.href = '../main.html';
-    }
-}">
+    <div class="barra-verde" x-data="{ usuario: usuarioActual() }">
         <!-- el logo-->
         <div class="logo-container">
             <img src="../img/logofeo.png" alt="Logo Bloom & Doom" class="logo-img">
@@ -190,8 +179,7 @@
 
         <!-- el usuario-->
         <div class="elUsuarioActivo" >
-            <h1><span x-text="usuarioActivo && usuarioActivo.destino==='vistasAdmin/admin.html' ? 'Admin' : 'Usuario'"></span>: <span x-text="usuarioActivo.nombreUsuario"></span></h1>
-
+            <h1><span x-text="usuario.rol === 'admin' ? 'Admin' : 'Usuario'"></span>: <span x-text="usuario.nombre"></span></h1>
         </div>
 
         <!-- Botón de cierre a la derecha (lleva al main) -->
@@ -216,69 +204,81 @@
         <section class="vista-tabla">
             <!-- Barra de herramientas -->
             <div class="barra-herramientas">
-                <div class="sensor-menu-contenedor" x-show="esAdministrador" @click.outside="mostrarMenu = false" @keydown.escape.window="mostrarMenu = false">
-                    <button type="button" class="btn-accion" aria-label="Añadir sensor" :aria-expanded="mostrarMenu" @click="mostrarMenu = !mostrarMenu; mensaje = ''">+</button>
-                    <div class="sensor-submenu" x-show="mostrarMenu" x-transition>
-                        <section class="sensor-submenu-grupo">
-                            <h3>Ambientales</h3>
-                            <template x-for="sensor in sensoresDisponibles('Ambientales')" :key="sensor.nombre">
-                                <button type="button" class="sensor-opcion" @click="agregarSensor(sensor)" :disabled="estaCompartido(sensor)">
-                                    <span x-text="sensor.nombre"></span>
-                                    <span x-text="estaCompartido(sensor) ? 'Visible para usuarios' : sensor.unidad"></span>
-                                </button>
-                            </template>
-                        </section>
-                        <section class="sensor-submenu-grupo">
-                            <h3>Suelo y sustrato</h3>
-                            <template x-for="sensor in sensoresDisponibles('Suelo y sustrato')" :key="sensor.nombre">
-                                <button type="button" class="sensor-opcion" @click="agregarSensor(sensor)" :disabled="estaCompartido(sensor)">
-                                    <span x-text="sensor.nombre"></span>
-                                    <span x-text="estaCompartido(sensor) ? 'Visible para usuarios' : sensor.unidad"></span>
-                                </button>
-                            </template>
-                        </section>
-                    </div>
-                </div>
+                <button type="button" class="btn-accion" aria-label="Añadir sensor">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar sensor..." x-model="busqueda">
             </div>
 
             <p class="sensor-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
 
-            <div class="sensor-tabla-contenedor">
+            <template x-for="usuario in usuarios" :key="usuario._id">
+                <div class="usuario-bloque">
+                    <button type="button" class="btn-accion" @click="alternar(usuario._id)">
+                        <span x-text="usuario.nombre"></span>: sensores
+                        <span x-text="estaAbierto(usuario._id) ? '▲' : '▼'"></span>
+                    </button>
+                    <div class="sensor-tabla-contenedor" x-show="estaAbierto(usuario._id)">
                 <table class="sensor-tabla">
                     <thead>
                         <tr>
                             <th scope="col">Sensor</th>
-                            <th scope="col">Tipo</th>
+                            <th scope="col">Unidad</th>
                             <th scope="col">Último valor</th>
                             <th scope="col">Fecha de lectura</th>
                             <th scope="col" x-show="esAdministrador">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <template x-for="sensor in sensoresFiltrados()" :key="sensor.nombre">
-                            <tr>
+                        <template x-for="sensor in sensoresDeUsuario(usuario)" :key="sensor._id">
+                            <tbody>
+                            <tr @click="alternar(sensor._id)" style="cursor: pointer;">
                                 <td>
                                     <strong x-text="sensor.nombre"></strong>
-                                    <small x-text="detalleSensor(sensor).descripcion"></small>
+                                    <span x-text="estaAbierto(sensor._id) ? '▲' : '▼'"></span>
+                                    <small x-text="sensor.descripcion"></small>
                                 </td>
-                                <td x-text="detalleSensor(sensor).tipo || 'Sin categoría'"></td>
+                                <td x-text="sensor.unidad || 'Sin categoría'"></td>
                                 <td>
-                                    <span x-show="ultimaLectura(sensor)" x-text="ultimaLectura(sensor) ? `${ultimaLectura(sensor).valor} ${detalleSensor(sensor).unidad || ''}` : ''"></span>
+                                    <span x-show="ultimaLectura(sensor)" x-text="ultimaLectura(sensor) ? `${ultimaLectura(sensor).valor} ${sensor.unidad || ''}` : ''"></span>
                                     <span x-show="!ultimaLectura(sensor)">Sin datos</span>
                                 </td>
-                                <td x-text="ultimaLectura(sensor) ? ultimaLectura(sensor).fecha.replace('_', ' ') : 'Sin lectura'"></td>
+                                <td x-text="ultimaLectura(sensor) ? mostrarFechaHora(ultimaLectura(sensor).fecha) : 'Sin lectura'"></td>
                                 <td x-show="esAdministrador">
-                                    <button type="button" class="sensor-btn-eliminar" @click="eliminarSensor(sensor.nombre)" :aria-label="'Eliminar ' + sensor.nombre">Eliminar</button>
+                                    <button type="button" class="sensor-btn-eliminar" @click.stop="eliminarSensor(sensor)" :aria-label="'Eliminar ' + sensor.nombre">Eliminar</button>
                                 </td>
                             </tr>
+                            <tr x-show="estaAbierto(sensor._id)">
+                                <td colspan="5">
+                                    <table class="sensor-tabla">
+                                        <thead>
+                                        <tr>
+                                            <th scope="col">Fecha</th>
+                                            <th scope="col">Valor</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <template x-for="dato in datosDe(sensor)" :key="dato._id">
+                                            <tr>
+                                                <td x-text="mostrarFechaHora(dato.fecha)"></td>
+                                                <td x-text="dato.valor + ' ' + sensor.unidad"></td>
+                                            </tr>
+                                        </template>
+                                        <tr x-show="datosDe(sensor).length === 0">
+                                            <td colspan="2" class="sensor-sin-datos">Este sensor aún no tiene datos.</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </td>
+                            </tr>
+                    </tbody>
                         </template>
-                        <tr x-show="sensoresFiltrados().length === 0">
-                            <td :colspan="esAdministrador ? 5 : 4" class="sensor-sin-datos">No hay sensores que mostrar.</td>
-                        </tr>
+                    <tbody x-show="sensoresDeUsuario(usuario).length === 0">
+                    <tr>
+                        <td colspan="5" class="sensor-sin-datos">No hay sensores que mostrar.</td>
+                    </tr>
                     </tbody>
                 </table>
             </div>
+        </div>
+        </template>
         </section>
         </div>
     </main>
