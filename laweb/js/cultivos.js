@@ -55,10 +55,12 @@ function gestorCultivos() {
         },
 
         /*------------------------------------------------------------------- */
-        /*     el botn guardar agrega o edita      */
+        /*     el botn guardar agrega o edita      
+        linea 63 despues de guardar recarga su lista de usuarios y en la tabla de admin sale la lista */
         async guardarCultivo() {
             if (this.editandoId) await this.editarCultivo();
             else await this.agregarCultivo();
+            if(this.esAdministrador) await this.cargarUsuarios();
         },
 
         /*------------------------------------------------------------------- */
@@ -66,6 +68,7 @@ function gestorCultivos() {
         async agregarCultivo() {
             try {
                 await api("/cultivos", "POST", {
+                    userId: this.formulario.userId,
                     nombre: this.formulario.nombre,
                     tipo: this.formulario.tipo,
                     fecha: this.formulario.fecha || undefined,
