@@ -226,7 +226,7 @@
         <section class="vista-tabla">
             <!-- Barra de herramientas -->
             <div class="barra-herramientas">
-                <button type="button" class="btn-accion" aria-label="Añadir cultivo" @click="LimpiarFormulario(); mostrarFormulario = true">+</button>
+                <button type="button" class="btn-accion" aria-label="Añadir cultivo" @click="limpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar cultivo..." x-model="busqueda">
             </div>
 
@@ -249,7 +249,7 @@
                 <input type="date" x-model="formulario.fecha">
                 <label><input type="checkbox" x-model="formulario.estacional"> Estacional</label>
                 <button type="submit">Guardar</button>
-                <button type="button" @click="LimpiarFormulario(); mostrarFormulario = false">Cancelar</button>
+                <button type="button" @click="limpiarFormulario(); mostrarFormulario = false">Cancelar</button>
                 </form>
                     
             <p class="cultivo-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
