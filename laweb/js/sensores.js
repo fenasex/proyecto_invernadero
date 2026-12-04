@@ -18,6 +18,10 @@ function gestorSensores() {
         mostrarMenu: false,
         busqueda: '',
         mensaje: '',
+        formulario: {nombre ‘ ’,descripcion: ‘ ’,unidad: ‘ ’,userId: ‘ ’,
+                     editantoId: null,
+                     mostrarFormulario: false,
+                     nuevoValor: {},
 
         /*-----------------------------------------------------------------  */
         async init() {
@@ -95,6 +99,59 @@ function gestorSensores() {
                 this.mensaje = e.message;
             }
         },
+           /*-----------------------------------------------------------------  */           
+        async guardarSensor() {
+            try {
+                if (this.editandoId) {
+                    await api('/sensores/' + this.editandoId, 'PATCH', {
+                        nombre: this.formulario.nombre,
+                        descripcion: this.formulario.descripcion,
+                        unidad: this.formulario.unidad,
+                    });
+                    this.mensaje = 'cambios guardados';
+                } else {
+                    await api('/sensores', 'POST', this.formulario);
+                    this.mensaje = 'se agregó ' + this.formulario.nombre;
+                }
+                this.limpiarFormulario();
+                this.mostrarFormulario = false;
+                await this.cargarSensores();
+            } catch (e) {
+                this.mensaje = e.message;
+            }
+        },
+
+        /*-----------------------------------------------------------------  */
+        /*     se edita eñ sensor      */
+        empezarEdicion(sensor) {
+            this.editandoId = sensor._id;
+            this.formulario = { nombre: sensor.nombre, descripcion: sensor.descripcion, unidad: sensor.unidad, userId: '' };
+            this.mostrarFormulario = true;
+        },
+
+        /*-----------------------------------------------------------------  */
+        /*      vacía el formulario y sale de modo edición      */
+        limpiarFormulario() {
+            this.formulario = { nombre: '', descripcion: '', unidad: '', userId: '' };
+            this.editandoId = null;
+        },
+
+        /*-----------------------------------------------------------------  */
+        /*      agrega una nueva lectura en el sensor      */
+        async agregarDato(sensor) {
+            try {
+                await api('/datos', 'POST', {
+                    sensorNombre: sensor.nombre,
+                    valor: Number(this.nuevoValor[sensor._id]),
+                    userId: sensor.userId,
+                });
+                this.nuevoValor[sensor._id] = '';
+                this.mensaje = 'dato agregado a ' + sensor.nombre;
+                await this.cargarDatos(sensor);
+            } catch (e) {
+                this.mensaje = e.message;
+            }
+        },            
 
         /*-----------------------------------------------------------------  */
         /*      SOLOADMIN sensores de un usuario (con el buscador)      */
