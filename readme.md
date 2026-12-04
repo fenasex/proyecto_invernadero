@@ -102,4 +102,4 @@ Todas las rutas menos `/login` y `/registro` necesitan el token en el header `Au
 8. La sesión dura 12 horas; después hay que volver a iniciar sesión.
 9. Las contraseñas se guardan con hash (scrypt con sal), nunca en texto plano.
 10. cada usuaio solo tiene un invernadero
-11. las tarjetas de la vista de inicio de usuario se muestran el gráfico con los datos
+11. las tarjetas de la vista de inicio de usuario muestran el gráfico con los datos
