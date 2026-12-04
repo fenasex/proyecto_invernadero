@@ -204,10 +204,22 @@
         <section class="vista-tabla">
             <!-- Barra de herramientas -->
             <div class="barra-herramientas">
-                <button type="button" class="btn-accion" aria-label="Añadir sensor">+</button>
+                <button type="button" class="btn-accion" aria-label="Añadir sensor" @click="limpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar sensor..." x-model="busqueda">
             </div>
-
+<form x-show="mostrarFormulario" @submit.prevent="guardarSensor()">
+                <select x-model="formulario.userId" x-show="!editandoId" :required="!editandoId">
+                    <option value="">Usuario...</option>
+                    <template x-for="usuario in usuarios" :key="usuario._id">
+                        <option :value="usuario._id" x-text="usuario.nombre"></option>
+                    </template>
+                </select>
+                <input type="text" x-model="formulario.nombre" placeholder="Nombre" required>
+                <input type="text" x-model="formulario.descripcion" placeholder="Descripción (ej: Temperatura)" required>
+                <input type="text" x-model="formulario.unidad" placeholder="Unidad (ej: °C)" required>
+                <button type="submit">Guardar</button>
+                <button type="button" @click="limpiarFormulario(); mostrarFormulario = false">Cancelar</button>
+            </form>
             <p class="sensor-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
 
             <template x-for="usuario in usuarios" :key="usuario._id">
@@ -242,6 +254,7 @@
                                 </td>
                                 <td x-text="ultimaLectura(sensor) ? mostrarFechaHora(ultimaLectura(sensor).fecha) : 'Sin lectura'"></td>
                                 <td x-show="esAdministrador">
+                                    <button type="button" @click.stop="empezarEdicion(sensor)">Editar</button>
                                     <button type="button" class="sensor-btn-eliminar" @click.stop="eliminarSensor(sensor)" :aria-label="'Eliminar ' + sensor.nombre">Eliminar</button>
                                 </td>
                             </tr>
@@ -266,6 +279,10 @@
                                         </tr>
                                         </tbody>
                                     </table>
+                                    <form @submit.prevent="agregarDato(sensor)">
+                                        <input type="numbre" step="any" x-model="nuevoValor[sensor._id]" placeholder="Valor" required>
+                                        <button type="submit">Agregar dato</button>
+                                    </form>
                                 </td>
                             </tr>
                     </tbody>
