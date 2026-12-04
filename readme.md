@@ -8,7 +8,7 @@ Agustin Vega , Renato villalobos, Fernanda Toloza.
 ** pagina desplegada en EC2:** http://bloomanddoom.duckdns.org/
 
 ------------------------------------------------------------
-##Estructura del proyecto 
+## Estructura del proyecto 
 
 Api invernadero    -    backend(express + MongoDB)
 controladores      -    reciben la peticion y responden 
@@ -27,7 +27,7 @@ css                -
 
 la API sigue el modelo 
 
-##Como levantarlo
+## Como levantarlo
 
 se necesita node.js 20 o mas nuevo y acceso a la base de datos en MongoDB atlas.
 
@@ -53,7 +53,7 @@ node index.js
 6.- Abrir **http://localhost:3000/main.html** 
 **Usuarios de prueba:**123 , 123123
 
-##Que se puede hacer 
+## Que se puede hacer 
 
 ---Usuario---
 -Registrarse e iniciar sesion
@@ -67,7 +67,7 @@ node index.js
 -Crear y eliminar usuarios(incluidos otros admin)
 -Ver metricas generales
 
-##Rutas de la API
+## Rutas de la API
 
 | Método | Ruta | Qué hace |
 |---|---|---|
