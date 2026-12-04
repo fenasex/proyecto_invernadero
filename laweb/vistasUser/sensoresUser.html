@@ -53,9 +53,15 @@
     <div class="contenedor-principal">
         <section class="sensor-panel">
             <div class="sensor-barra-herramientas">
-                <button type="button" class="btn-accion" aria-label="Añadir sensor">+</button>
+                <button type="button" class="btn-accion" aria-label="Añadir sensor" @clicl="LimpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar sensor..." x-model="busqueda">
             </div>
+            <form x-show="mostrarFormulario" @submit.prevent="guardarSensor()">
+                <input type="text" x-model="formulario.nombre" placeholder="Nombre" required>
+                <input type="text" x-model="formulario.descripcion" placeholder="Descripcion (ej: Temperatura)" required>
+                <input type="text" x-model="formulario.unidad" placeholder="Unidad (ej: °C)" required>
+                <button type="button" @clicl="LimpiarFormulario(); mostrarFormulario = false">Cancelar</button>
+            </form>
             <p class="sensor-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
             <div class="sensor-tabla-contenedor">
                 <table class="sensor-tabla">
@@ -65,6 +71,7 @@
                             <th scope="col">Unidad</th>
                             <th scope="col">Último valor</th>
                             <th scope="col">Fecha de lectura</th>
+                            <th scope="col">Acciones</th>
                         </tr>
                     </thead>
                     <template x-for="sensor in sensoresFiltrados()" :key="sensor._id">
@@ -84,10 +91,14 @@
                                 </td>
 
                                 <td x-text="ultimaLectura(sensor) ? mostrarFechaHora(ultimaLectura(sensor).fecha) : 'Sin lectura'"></td>
+                                <td>
+                                    <button type="button" @click.stop="empezarEdicion(sensor)">Editar</button>button>
+                                    <button type="button" class="sensor-btn-eliminar" @click.stop="eliminarSensor(sensor)">eliminar</button> 
+                                </td>
 
                             </tr>
                             <tr x-show="estaAbierto(sensor._id)">
-                                <td colspan="4">
+                                <td colspan="5">
                                     <table class="sensor-tabla">
                                         <thead>
                                         <tr>
@@ -107,13 +118,17 @@
                                         </tr>
                                         </tbody>
                                     </table>
+                                    <form @submit.prevent="agregarDato(sensor)">
+                                        <input type="number" step="any" x-model="nuevoValor[sensor._id]" placeholder="Valor" required>
+                                        <button type="submit">Agregar dato</button>
+                                    </form>
                                 </td>
                             </tr>
                     </tbody>
                         </template>
                     <tbody x-show="sensoresFiltrados().length === 0">
                     <tr>
-                        <td colspan="4" class="sensor-sin-datos">No hay sensores que mostrar.</td>
+                        <td colspan="5" class="sensor-sin-datos">No hay sensores que mostrar.</td>
                     </tr>
                     </tbody>
                 </table>
