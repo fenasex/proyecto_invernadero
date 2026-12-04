@@ -18,8 +18,8 @@ function gestorSensores() {
         mostrarMenu: false,
         busqueda: '',
         mensaje: '',
-        formulario: {nombre ‘ ’,descripcion: ‘ ’,unidad: ‘ ’,userId: ‘ ’,
-                     editantoId: null,
+        formulario: {nombre: '',descripcion: '',unidad: '',userId: ''},
+                     editandoId: null,
                      mostrarFormulario: false,
                      nuevoValor: {},
 
