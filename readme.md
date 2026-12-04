@@ -23,7 +23,7 @@ main.html          -    inicio de sesion y registro
 vistasUser         -    vistas del usuario 
 vistasAdmin        -    vistas del administrador 
 js                 -    logica de cada vista (api.js hace las llamadas a la api)
-css                -
+css                -    
 
 ## Como levantarlo
 
@@ -49,8 +49,14 @@ node seed.js
 node index.js
 
 6.- Abrir **http://localhost:3000/main.html** 
-**Usuarios de prueba:**123 , 123123
 
+**Usuarios de prueba:** 
+- Admin: 123
+- contraseña: 123123
+  
+- Usuario: asd
+- contraseña: asdasd
+  
 ## Que se puede hacer 
 
 ---Usuario---
