@@ -5,7 +5,7 @@ y los datos se guardan en MongoDB atlas.
 **Integrantes:**
 Agustin Vega , Renato villalobos, Fernanda Toloza.
 
-** pagina desplegada en EC2:** (completar con http)
+** pagina desplegada en EC2:** http://bloomanddoom.duckdns.org/
 
 ------------------------------------------------------------
 ##Estructura del proyecto 
