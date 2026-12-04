@@ -105,6 +105,8 @@
                         <tr>
                             <th scope="col">Usuario</th>
                             <th scope="col">Rol</th>
+                            <th scope="col">Cultivos</th>
+                            <th scope="col">Sensores</th>
                             <th scope="col">Acciones</th>
                         </tr>
                     </thead>
@@ -113,6 +115,8 @@
                             <tr>
                                 <td x-text="usuario.nombre"></td>
                                 <td x-text="rolUsuario(usuario)"></td>
+                                <td x-text="usuario.cultivos.length"></td>
+                                <td x-text="usuario.sensores.length"></td>
                                 <td>
                                     <button
                                         type="button"
@@ -126,7 +130,7 @@
                             </tr>
                         </template>
                         <tr x-show="usuariosLista.length === 0">
-                            <td colspan="3" class="admin-sin-usuarios">No hay usuarios registrados.</td>
+                            <td colspan="5" class="admin-sin-usuarios">No hay usuarios registrados.</td>
                         </tr>
                     </tbody>
                 </table>

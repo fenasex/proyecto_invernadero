@@ -1,114 +1,82 @@
+/*===========================================================================*/
+/* lo de acá se lo pide a la api    */
+/* lo de acá se lo pide a la api    */
+/* lo de acá se lo pide a la api    */
 
+/* <body x-data="gestorInicio()">  */
 
+let grafico = null;   /*xd*/
 
-// Datos de los cultivos
-const cultivos = [
-  { id: 1, nombre: "tomate pomarola", tipo: "fruta", fechacultivo: "2026-07-18", estacional: true },
-  { id: 2, nombre: "pepino", tipo: "verdura", fechacultivo: "2025-08-20", estacional: false },
-  { id: 3, nombre: "habas", tipo: "verdura", fechacultivo: "2026-06-10", estacional: true },
-  { id: 4, nombre: "manzana", tipo: "fruta", fechacultivo: "2024-09-15", estacional: false }
-];
+function gestorInicio() {
+    return {
+        resumen: { cultivos: 0, sensores: 0, datos: 0, cultivosPorTipo: {}, metricasSensores: [] },        mensaje: '',
+        abierto: null,      // nombre del sensor con la tarjeta abierta (null = ninguna)
+        lecturas: [],       // lecturas del sensor abierto (más viejas primero, como va el gráfico)
 
+        /*-----------------------------------------------------------------  */
+        async init() {
+            try {
+                this.resumen = await api('/resumen');
+            } catch (e) {
+                this.mensaje = e.message;
+            }
+        },
 
-//=================== =================== =================== =================== ===================//
+        /*-----------------------------------------------------------------  */
+        /*      abre o cierra la tarheta, solo una a la vez      */
+        async abrir(s) {
+            if (grafico) {
+                grafico.destroy();
+                grafico = null;
+            }
+            if (this.abierto === s.nombre) {
+                this.abierto = null;
+                return;
+            }
+            try {
+                this.lecturas = await api('/datos?sensor=' + encodeURIComponent(s.nombre));
+                this.abierto = s.nombre;
+                await this.$nextTick();
+                this.dibujar(s);
+            } catch (e) {
+                this.mensaje = e.message;
+            }
+        },
 
+        /*-----------------------------------------------------------------  */
+        estaAbierto(s) {
+            return this.abierto === s.nombre;
+        },
 
-// Catálogo de sensores disponibles
-const catalogoSensores = [
-  { nombre: "temperatura_1", descripcion: "Temperatura del invernadero", unidad: "°C", tipo: "Ambientales" },
-  { nombre: "humedad_1", descripcion: "Humedad del invernadero", unidad: "%", tipo: "Ambientales" },
-  { nombre: "luminosidad_1", descripcion: "Luminosidad del invernadero", unidad: "lux", tipo: "Ambientales" },
-  { nombre: "humedad_suelo_1", descripcion: "Humedad del suelo", unidad: "%", tipo: "Suelo y sustrato" },
-  { nombre: "temperatura_suelo_1", descripcion: "Temperatura del suelo", unidad: "°C", tipo: "Suelo y sustrato" },
-  { nombre: "pH_sustrato_1", descripcion: "pH del sustrato", unidad: "pH", tipo: "Suelo y sustrato" }
-];
+        /*-----------------------------------------------------------------  */
+        /*    mas nuevas arriba      */
+        lecturasNuevasPrimero() {
+            return [...this.lecturas].reverse();
+        },
 
-// Sensores asignados por defecto a los usuarios existentes
-const sensores = catalogoSensores.slice(0, 2);
+        /*-----------------------------------------------------------------  */
+        mostrarFechaHora(fecha) {
+            return new Date(fecha).toLocaleString('es-CL');
+        },
 
-
-//=================== =================== =================== =================== ===================//
-
-
-//datos del sensor 
-//dos muestras por sensor 
-const datosSensor = [
-{fecha: "2026-09-08_08:00", sensorNombre: "temperatura_1", valor: 20.0},
-{fecha: "2026-09-08_20:00", sensorNombre: "temperatura_1", valor: 22.00},
-{fecha: "2026-09-08_09:00", sensorNombre: "humedad_1", valor: 55},
-{fecha: "2026-09-08_21:00", sensorNombre: "humedad_1", valor: 60},
-{fecha: "2026-09-08_10:00", sensorNombre: "luminosidad_1", valor: 780},
-{fecha: "2026-09-08_18:00", sensorNombre: "luminosidad_1", valor: 420},
-{fecha: "2026-09-08_10:00", sensorNombre: "humedad_suelo_1", valor: 48},
-{fecha: "2026-09-08_18:00", sensorNombre: "humedad_suelo_1", valor: 52},
-{fecha: "2026-09-08_10:00", sensorNombre: "temperatura_suelo_1", valor: 18.5},
-{fecha: "2026-09-08_18:00", sensorNombre: "temperatura_suelo_1", valor: 19.2},
-{fecha: "2026-09-08_10:00", sensorNombre: "pH_sustrato_1", valor: 6.2},
-{fecha: "2026-09-08_18:00", sensorNombre: "pH_sustrato_1", valor: 6.4},
-];
-
-
-//=================== usuarios =================== =================== ===================//
-
-
-//usuarios que se verán en la pagina del administrador
-let usuarios = [
-{id: 1,
-nombreUsuario: "Ftoloza",
-clave: "1111",
-destino: "vistasAdmin/admin.html", //cambiado
-
-cultivos: cultivos,
-sensores: sensores,
-},
-
-//------------------- ------------------- ------------------- //
-
-{
-id :2,
-nombreUsuario: "AVega",
-clave: "2222",
-destino: "vistasUser/inicio_usuario.html", //cambiado
-
-
-cultivos: [
-{id:2, nombre: "Manzana", tipo: "fruta", fechacultivo: "2024-09-14", estacional: false}
-],
-
-sensores: [
-{nombre: "temperatura_1", descripción: "temperatura invernadero sur", unidad: "C"}
-]},
-
-//------------------- ------------------- ------------------- //
-
-{
-
-
-    id:3,
-    nombreUsuario: "hola", clave: "3333",
-    destino: "vistasAdmin/admin.html", //cambiado
-
-    cultivos: cultivos,
-    sensores: sensores,
-
+        /*-----------------------------------------------------------------  */
+        /*      dibuja el grafico en la tarjeta   */
+        dibujar(s) {
+            if (this.lecturas.length === 0) return;
+            grafico = new Chart(document.getElementById('grafico'), {
+                type: 'line',
+                data: {
+                    labels: this.lecturas.map((d) => this.mostrarFechaHora(d.fecha)),
+                    datasets: [{
+                        label: s.nombre + ' (' + s.unidad + ')',
+                        data: this.lecturas.map((d) => d.valor),
+                        borderColor: '#346943',
+                        backgroundColor: '#346943',
+                        tension: 0.2,
+                    }],
+                },
+                options: { maintainAspectRatio: false },
+            });
+        },
+    };
 }
-
-];
-
-
-//=================== ESTO ES PARA guardar datos de usuario  =================== ===================//
-
-//revisamos si existen usuarios guardados en la memoria del navegador
-const usuariosGuardados = localStorage.getItem('usuarios_app');
-
-if (usuariosGuardados) {
-    //si existen, reemplazamos a usuarios
-    usuarios = JSON.parse(usuariosGuardados);
-}
-
-   //guarda los cambios en el localstorage del registro
-function guardarUsuariosEnStorage() {
-    localStorage.setItem('usuarios_app', JSON.stringify(usuarios));
-}
-
-//=================== =================== =================== =================== ===================//

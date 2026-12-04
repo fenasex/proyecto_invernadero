@@ -53,15 +53,15 @@
     <div class="contenedor-principal">
         <section class="sensor-panel">
             <div class="sensor-barra-herramientas">
-                <button type="button" class="btn-accion" aria-label="Añadir sensor" @click="limpiarFormulario(); mostrarFormulario = true">+</button>
+                <button type="button" class="btn-accion" aria-label="Añadir sensor"  @click="limpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar sensor..." x-model="busqueda">
             </div>
-            <form x-show="mostrarFormulario" @submit.prevent="guardarSensor()">
+            <form class="sensor-formulario" x-show="mostrarFormulario" @submit.prevent="guardarSensor()">
                 <input type="text" x-model="formulario.nombre" placeholder="Nombre" required>
-                <input type="text" x-model="formulario.descripcion" placeholder="Descripcion (ej: Temperatura)" required>
-                <input type="text" x-model="formulario.unidad" placeholder="Unidad (ej: °C)" required>
-                <button type="submit"Guardar</button>
-                <button type="button" @click="limpiarFormulario(); mostrarFormulario = false">Cancelar</button>
+                <input type="text" x-model="formulario.descripcion" placeholder="Descripción" required>
+                <input type="text" x-model="formulario.unidad" placeholder="Unidad (°C, %, lux...)" required>
+                <button class="btn-guardar" type="submit" x-text="editandoId ? 'Guardar cambios' : 'Agregar'"></button>
+                <button type="button" @click="limpiarFormulario()">Cancelar</button>
             </form>
             <p class="sensor-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
             <div class="sensor-tabla-contenedor">
@@ -80,7 +80,7 @@
                             <tr @click="alternar(sensor._id)" style="cursor: pointer;">
                                 <td>
                                     <strong x-text="sensor.nombre"></strong>
-                                    <span x-text="estaAbierto(sensor._id) ? '▲' : '▼'"></span>
+                                    <span class="sensor-flecha" x-text="estaAbierto(sensor._id) ? '▲' : '▼'"></span>
                                     <small x-text="sensor.descripcion"></small>
                                 </td>
 
@@ -93,10 +93,9 @@
 
                                 <td x-text="ultimaLectura(sensor) ? mostrarFechaHora(ultimaLectura(sensor).fecha) : 'Sin lectura'"></td>
                                 <td>
-                                    <button type="button" @click.stop="empezarEdicion(sensor)">Editar</button>
-                                    <button type="button" class="sensor-btn-eliminar" @click.stop="eliminarSensor(sensor)">eliminar</button> 
+                                    <button type="button" class="sensor-btn-editar" @click.stop="empezarEdicion(sensor)">Editar</button>
+                                    <button type="button" class="sensor-btn-eliminar" @click.stop="eliminarSensor(sensor)">Eliminar</button>
                                 </td>
-
                             </tr>
                             <tr x-show="estaAbierto(sensor._id)">
                                 <td colspan="5">
@@ -119,10 +118,6 @@
                                         </tr>
                                         </tbody>
                                     </table>
-                                    <form @submit.prevent="agregarDato(sensor)">
-                                        <input type="number" step="any" x-model="nuevoValor[sensor._id]" placeholder="Valor" required>
-                                        <button type="submit">Agregar dato</button>
-                                    </form>
                                 </td>
                             </tr>
                     </tbody>

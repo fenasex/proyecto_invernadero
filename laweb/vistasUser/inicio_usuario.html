@@ -4,8 +4,9 @@
 
 <head>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="../js/data.js"></script>
-    <script src="../js/api.js"></script> <!-- hay que sacar a datajs-->
+    <script src="../js/api.js"></script>
 
     <script>
         exigirSesion();
@@ -106,18 +107,7 @@
 
 
 
-<body x-data="{
-    resumen: { cultivos: 0, sensores: 0, datos: 0, metricasSensores: [] },
-    mensaje: '',
-
-    async init() {
-        try {
-            this.resumen = await api('/resumen');
-        } catch (e) {
-            this.mensaje = e.message;
-        }
-    }
-}">
+<body x-data="gestorInicio()">
 
 <!--    =================== Header =================== =================== =================== -->
 
@@ -183,34 +173,65 @@
             </div>
     </section>
 
+    <div class="tipos-cultivo" x-show="Object.keys(resumen.cultivosPorTipo).length > 0">
+        <template x-for="[tipo, cantidad] in Object.entries(resumen.cultivosPorTipo)" :key="tipo">
+            <span class="ts-chip" x-text="tipo + ': ' + cantidad"></span>
+        </template>
+    </div>
+
     <p class="cultivo-mensaje" x-show="mensaje" x-text="mensaje"></p>
 
     <section class="metricas" x-show="resumen.metricasSensores.length > 0">
-        <h2>mis sensores</h2>
-        <table class="cultivo-tabla">
-            <thead>
-            <tr>
-                <th>Sensor</th>
-                <th>Lecturas</th>
-                <th>Último</th>
-                <th>Promedio</th>
-                <th>Mínimo</th>
-                <th>Máximo</th>
-            </tr>
-            </thead>
-            <tbody>
+        <h2>Mis sensores</h2>
+        <div class="grilla-sensores">
             <template x-for="s in resumen.metricasSensores" :key="s.nombre">
-                <tr>
-                    <td x-text="s.nombre"></td>
-                    <td x-text="s.cantidad"></td>
-                    <td x-text="s.ultimo ? s.ultimo.valor + ' ' + s.unidad : '—'"></td>
-                    <td x-text="s.promedio !== null ? s.promedio + ' ' + s.unidad : '—'"></td>
-                    <td x-text="s.minimo !== null ? s.minimo + ' ' + s.unidad : '—'"></td>
-                    <td x-text="s.maximo !== null ? s.maximo + ' ' + s.unidad : '—'"></td>
-                </tr>
+                <div class="tarjeta-sensor" :class="{ 'abierta': estaAbierto(s) }" @click="abrir(s)">
+                    <div class="ts-nombre">
+                        <span x-text="s.nombre"></span>
+                        <span>
+                            <span class="ts-chip" x-text="s.cantidad + ' lecturas'"></span>
+                            <span class="sensor-flecha" x-text="estaAbierto(s) ? '▲' : '▼'"></span>
+                        </span>
+                    </div>
+                    <div class="ts-valor">
+                        <span x-text="s.ultimo ? s.ultimo.valor : '—'"></span>
+                        <small x-text="s.unidad"></small>
+                    </div>
+                    <div class="ts-sub">última lectura</div>
+                    <div class="ts-mini">
+                        <span>Mín<b class="ts-min" x-text="s.minimo ?? '—'"></b></span>
+                        <span>Prom<b x-text="s.promedio ?? '—'"></b></span>
+                        <span>Máx<b class="ts-max" x-text="s.maximo ?? '—'"></b></span>
+                    </div>
+
+                    <template x-if="estaAbierto(s)">
+                        <div class="ts-detalle" @click.stop>
+                            <div>
+                                <h4>Lecturas en el tiempo</h4>
+                                <div class="grafico-caja" x-show="lecturas.length > 0"><canvas id="grafico"></canvas></div>
+                                <p class="sensor-sin-datos" x-show="lecturas.length === 0">Este sensor aún no tiene datos.</p>
+                            </div>
+                            <div>
+                                <h4>Lecturas recolectadas</h4>
+                                <div class="ts-lista">
+                                    <table class="sensor-tabla">
+                                        <thead><tr><th>Fecha</th><th>Valor</th></tr></thead>
+                                        <tbody>
+                                        <template x-for="d in lecturasNuevasPrimero()" :key="d._id">
+                                            <tr>
+                                                <td x-text="mostrarFechaHora(d.fecha)"></td>
+                                                <td x-text="d.valor + ' ' + s.unidad"></td>
+                                            </tr>
+                                        </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
             </template>
-            </tbody>
-        </table>
+        </div>
     </section>
 
 

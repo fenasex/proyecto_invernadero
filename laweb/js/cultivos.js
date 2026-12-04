@@ -24,12 +24,9 @@ function gestorCultivos() {
         editandoId: null,   // null = agregando, con id = editando ese cultivo 
         mostrarFormulario: false,
 
-        tiposDisponibles: ["fruta", "verdura", "flor", "hierba", "otro"],
-
         /*-----------------------------------------------------------------  */
         async init() {
-            await this.cargarCultivos();
-            if (this.esAdministrador) await this.cargarUsuarios();
+            await this.recargar();
         },
 
         /*------------------------------------------------------------------- */
@@ -40,6 +37,13 @@ function gestorCultivos() {
             } catch (e) {
                 this.mensaje = e.message;
             }
+        },
+
+        /*------------------------------------------------------------------- */
+        /*      vuelve a pedir lo que muestra la vista xd      */
+        async recargar() {
+            if (this.esAdministrador) await this.cargarUsuarios();
+            else await this.cargarCultivos();
         },
 
         /*------------------------------------------------------------------- */
@@ -55,12 +59,10 @@ function gestorCultivos() {
         },
 
         /*------------------------------------------------------------------- */
-        /*     el botn guardar agrega o edita      
-        linea 63 despues de guardar recarga su lista de usuarios y en la tabla de admin sale la lista */
+        /*     el botn guardar agrega o edita  */
         async guardarCultivo() {
             if (this.editandoId) await this.editarCultivo();
             else await this.agregarCultivo();
-            if(this.esAdministrador) await this.cargarUsuarios();
         },
 
         /*------------------------------------------------------------------- */
@@ -76,7 +78,7 @@ function gestorCultivos() {
                 });
                 this.mensaje = "se agregó " + this.formulario.nombre + ".";
                 this.limpiarFormulario();
-                await this.cargarCultivos();
+                await this.recargar();
             } catch (e) {
                 this.mensaje = e.message;
             }
@@ -106,7 +108,7 @@ function gestorCultivos() {
                 });
                 this.mensaje = "cambios guardados";
                 this.limpiarFormulario();
-                await this.cargarCultivos();
+                await this.recargar();
             } catch (e) {
                 this.mensaje = e.message;
             }
@@ -116,7 +118,7 @@ function gestorCultivos() {
         /*      vacía el formulario y sale de modo edición      */
         limpiarFormulario() {
             this.formulario = { nombre: "", tipo: "", fecha: "", estacional: false };
-            this.editandoId = null;
+            this.editandoId = null; this.mostrarFormulario = false;
         },
 
         /*-------------------------------------------------------------------  */
@@ -127,8 +129,7 @@ function gestorCultivos() {
             try {
                 await api("/cultivos/" + cultivo._id, "DELETE");
                 this.mensaje = "se eliminó " + cultivo.nombre;
-                await this.cargarCultivos();
-                if (this.esAdministrador) await this.cargarUsuarios();
+                await this.recargar();
             } catch (e) {
                 this.mensaje = e.message;
             }

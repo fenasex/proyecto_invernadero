@@ -138,29 +138,7 @@
             align-items: center;
         }
 
-        .btn-accion {
-            background-color: #e6e6e6c7;
-            border: 1px solid #adadadc5;
-            padding: 10px 15px;
-            font-size: 20px;
-            cursor: pointer;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
 
-        .btn-accion:hover {
-            background-color: #d4d4d4bb; }
-
-        .barra-busqueda {
-            flex: 1;
-            padding: 10px;
-            border: 1px solid #adadadc5;
-            border-radius: 4px;
-            background-color: #e6e6e6c7;
-            font-size: 14px;
-        }
 
     </style>
 </head>
@@ -207,7 +185,7 @@
                 <button type="button" class="btn-accion" aria-label="Añadir sensor" @click="limpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar sensor..." x-model="busqueda">
             </div>
-<form x-show="mostrarFormulario" @submit.prevent="guardarSensor()">
+            <form class="sensor-formulario" x-show="mostrarFormulario" @submit.prevent="guardarSensor()">
                 <select x-model="formulario.userId" x-show="!editandoId" :required="!editandoId">
                     <option value="">Usuario...</option>
                     <template x-for="usuario in usuarios" :key="usuario._id">
@@ -215,10 +193,10 @@
                     </template>
                 </select>
                 <input type="text" x-model="formulario.nombre" placeholder="Nombre" required>
-                <input type="text" x-model="formulario.descripcion" placeholder="Descripción (ej: Temperatura)" required>
-                <input type="text" x-model="formulario.unidad" placeholder="Unidad (ej: °C)" required>
-                <button type="submit">Guardar</button>
-                <button type="button" @click="limpiarFormulario(); mostrarFormulario = false">Cancelar</button>
+                <input type="text" x-model="formulario.descripcion" placeholder="Descripción" required>
+                <input type="text" x-model="formulario.unidad" placeholder="Unidad (°C, %, lux...)" required>
+                <button class="btn-guardar" type="submit" x-text="editandoId ? 'Guardar cambios' : 'Agregar'"></button>
+                <button type="button" @click="limpiarFormulario()">Cancelar</button>
             </form>
             <p class="sensor-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
 
@@ -244,8 +222,7 @@
                             <tr @click="alternar(sensor._id)" style="cursor: pointer;">
                                 <td>
                                     <strong x-text="sensor.nombre"></strong>
-                                    <span x-text="estaAbierto(sensor._id) ? '▲' : '▼'"></span>
-                                    <small x-text="sensor.descripcion"></small>
+                                    <span class="sensor-flecha" x-text="estaAbierto(sensor._id) ? '▲' : '▼'"></span>                                    <small x-text="sensor.descripcion"></small>
                                 </td>
                                 <td x-text="sensor.unidad || 'Sin categoría'"></td>
                                 <td>
@@ -254,7 +231,7 @@
                                 </td>
                                 <td x-text="ultimaLectura(sensor) ? mostrarFechaHora(ultimaLectura(sensor).fecha) : 'Sin lectura'"></td>
                                 <td x-show="esAdministrador">
-                                    <button type="button" @click.stop="empezarEdicion(sensor)">Editar</button>
+                                    <button type="button" class="sensor-btn-editar" @click.stop="empezarEdicion(sensor)">Editar</button>
                                     <button type="button" class="sensor-btn-eliminar" @click.stop="eliminarSensor(sensor)" :aria-label="'Eliminar ' + sensor.nombre">Eliminar</button>
                                 </td>
                             </tr>
@@ -279,10 +256,6 @@
                                         </tr>
                                         </tbody>
                                     </table>
-                                    <form @submit.prevent="agregarDato(sensor)">
-                                        <input type="number" step="any" x-model="nuevoValor[sensor._id]" placeholder="Valor" required>
-                                        <button type="submit">Agregar dato</button>
-                                    </form>
                                 </td>
                             </tr>
                     </tbody>

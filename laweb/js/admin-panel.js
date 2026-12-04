@@ -10,7 +10,7 @@ function panelAdmin() {
         usuarioActivo: usuarioActual(),
         usuariosLista: [],
         accesos: [],                        // se arma con el ultimoAcceso de cada usuario
-        resumen: { usuarios: 0, cultivos: 0, sensores: 0, datos: 0 },
+        resumen: { usuarios: 0, invernaderos: 0, cultivos: 0, sensores: 0, datos: 0 },
         nombreNuevo: '',
         claveNueva: '',
         rolNuevo: 'usuario',

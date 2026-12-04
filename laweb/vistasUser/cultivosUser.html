@@ -55,7 +55,7 @@
             <div class="cultivo-barra-herramientas">
                 <button type="button" class="btn-accion" aria-label="Añadir cultivo" @click="limpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar cultivo..." x-model="busqueda">
-                <select x-model="tipo" @change="cargarCultivos()">
+                <select class="filtro"x-model="tipo" @change="cargarCultivos()">
                     <option value="">Todos</option>
                     <option value="fruta">Fruta</option>
                     <option value="verdura">Verdura</option>
@@ -63,7 +63,7 @@
                     <option value="hierba">Hierba</option>
                     <option value="otro">Otro</option>
                 </select>
-                <select x-model="orden" @change="cargarCultivos()">
+                <select class="filtro" x-model="orden" @change="cargarCultivos()">
                     <option value="desc">Más nuevos</option>
                     <option value="asc">Más viejos</option>
                 </select>
@@ -80,7 +80,7 @@
                 </select>
                 <input type="date" x-model="formulario.fecha">
                 <label><input type="checkbox" x-model="formulario.estacional"> Estacional</label>
-                <button type="submit">Guardar</button>
+                <button class="btn-guardar" type="submit">Guardar</button>
                 <button type="button" @click="limpiarFormulario(); mostrarFormulario = false">Cancelar</button>
             </form>
             <p class="cultivo-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
@@ -103,7 +103,7 @@
                                 <td x-text="mostrarFecha(cultivo.fecha)"></td>
                                 <td x-text="cultivo.estacional ? 'Sí' : 'No'"></td>
                                 <td>
-                                    <button type="button" @click="empezarEdicion(cultivo); mostrarFormulario = true">Editar</button>
+                                    <button type="button" class="cultivo-btn-editar" @click="empezarEdicion(cultivo); mostrarFormulario = true">Editar</button>
                                     <button type="button" class="cultivo-btn-eliminar" @click="eliminarCultivo(cultivo)">Eliminar</button>
                                 </td>
                             </tr>
