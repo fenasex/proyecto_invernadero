@@ -53,14 +53,15 @@
     <div class="contenedor-principal">
         <section class="sensor-panel">
             <div class="sensor-barra-herramientas">
-                <button type="button" class="btn-accion" aria-label="Añadir sensor" @clicl="LimpiarFormulario(); mostrarFormulario = true">+</button>
+                <button type="button" class="btn-accion" aria-label="Añadir sensor" @clicl="limpiarFormulario(); mostrarFormulario = true">+</button>
                 <input type="search" class="barra-busqueda" placeholder="Buscar sensor..." x-model="busqueda">
             </div>
             <form x-show="mostrarFormulario" @submit.prevent="guardarSensor()">
                 <input type="text" x-model="formulario.nombre" placeholder="Nombre" required>
                 <input type="text" x-model="formulario.descripcion" placeholder="Descripcion (ej: Temperatura)" required>
                 <input type="text" x-model="formulario.unidad" placeholder="Unidad (ej: °C)" required>
-                <button type="button" @clicl="LimpiarFormulario(); mostrarFormulario = false">Cancelar</button>
+                <button type="submit"Guardar</button>
+                <button type="button" @clicl="limpiarFormulario(); mostrarFormulario = false">Cancelar</button>
             </form>
             <p class="sensor-mensaje" role="status" x-show="mensaje" x-text="mensaje"></p>
             <div class="sensor-tabla-contenedor">
@@ -92,7 +93,7 @@
 
                                 <td x-text="ultimaLectura(sensor) ? mostrarFechaHora(ultimaLectura(sensor).fecha) : 'Sin lectura'"></td>
                                 <td>
-                                    <button type="button" @click.stop="empezarEdicion(sensor)">Editar</button>button>
+                                    <button type="button" @click.stop="empezarEdicion(sensor)">Editar</button>
                                     <button type="button" class="sensor-btn-eliminar" @click.stop="eliminarSensor(sensor)">eliminar</button> 
                                 </td>
 
