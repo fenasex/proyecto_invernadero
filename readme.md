@@ -5,7 +5,7 @@ y los datos se guardan en MongoDB atlas.
 **Integrantes:**
 Agustin Vega , Renato villalobos, Fernanda Toloza.
 
-** pagina desplegada en EC2:** http://bloomanddoom.duckdns.org/
+**pagina desplegada en EC2:** http://bloomanddoom.duckdns.org/
 
 ------------------------------------------------------------
 ## Estructura del proyecto 
@@ -24,8 +24,6 @@ vistasUser         -    vistas del usuario
 vistasAdmin        -    vistas del administrador 
 js                 -    logica de cada vista (api.js hace las llamadas a la api)
 css                -
-
-la API sigue el modelo 
 
 ## Como levantarlo
 
@@ -57,9 +55,9 @@ node index.js
 
 ---Usuario---
 -Registrarse e iniciar sesion
--Ver un resumen en el inicio (cantidad de cultivos, sensores y datos)
+-Ver un resumen en el inicio (cantidad de cultivos, sensores y datos, tarjetitas que al apretarlas se agrandan y muestran un gráfco con los datos, además de mínimo, primedio y máximo)
 -Cultivos: agregar,ver,editar,eliminar - buscar por nombre,filtrar por tipo y ordenar por fecha 
--Sensores: ver,agregar,editar,eliminar sensores - agregarlesdatos  
+-Sensores: ver,agregar,editar,eliminar sensores
 
 ---Administrador---
 -Todo lo anterior 
@@ -97,4 +95,5 @@ Todas las rutas menos `/login` y `/registro` necesitan el token en el header `Au
 7. El valor de un dato siempre es un número. La unidad (°C, %, etc.) la define el sensor.
 8. La sesión dura 12 horas; después hay que volver a iniciar sesión.
 9. Las contraseñas se guardan con hash (scrypt con sal), nunca en texto plano.
-
+10. cada usuaio solo tiene un invernadero
+11. las tarjetas de la vista de inicio de usuario se muestran el gráfico con los datos
